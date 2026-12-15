@@ -1,6 +1,5 @@
 import pytest
 from fastapi.testclient import TestClient
-
 import main
 from main import DeviceData, app, create_access_token
 
@@ -22,7 +21,8 @@ DEVICE = {
 @pytest.fixture
 def auth_headers(monkeypatch):
     """Return authorization headers signed with a test-only JWT secret."""
-    monkeypatch.setattr(main, "JWT_SECRET_KEY", "test-secret")
+    monkeypatch.setattr(main, "JWT_SECRET_KEY",
+                        "test-secret-key-for-smart-home-project-2026")
     token = create_access_token(user_id=USER_ID, username="test_user")
     return {"Authorization": f"Bearer {token}"}
 
@@ -173,7 +173,8 @@ def test_login_returns_access_token(monkeypatch):
     )
     monkeypatch.setattr(main.password_hash, "verify",
                         lambda password, stored: True)
-    monkeypatch.setattr(main, "JWT_SECRET_KEY", "test-secret")
+    monkeypatch.setattr(main, "JWT_SECRET_KEY",
+                        "test-secret-key-for-smart-home-project-2026")
 
     response = client.post(
         "/login",

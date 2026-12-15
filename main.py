@@ -351,5 +351,5 @@ def login(user: LoginData):
 
 
 @app.get("/me")
-def me(current_user: str = Depends(get_current_user)):
+def me(current_user: dict = Depends(get_current_user)):
     return {"username": current_user["username"]}
