@@ -1,4 +1,4 @@
-console.log("script.js запустился");
+console.log("script.js started");
 
 const deviceName = document.getElementById("device-name");
 const deviceType = document.getElementById("device-type");
