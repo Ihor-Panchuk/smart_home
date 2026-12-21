@@ -48,7 +48,7 @@ h2 {
     margin-bottom: 20px;
 }
 
-/* Общие стили всех кнопок */
+/* General styles for all buttons */
 button {
     padding: 9px 14px;
     margin: 5px;
@@ -105,7 +105,7 @@ h1, h2 {
     border-top: 4px solid #64d2ff !important;
 }
 
-/* Кнопки состояния устройств */
+/* Device state buttons */
 .button-on {
     background-color: #30d158;
     color: #000000;
@@ -167,7 +167,7 @@ h1, h2 {
     background-color: #3a3a3c;
 }
 
-/* Сетка устройств внутри категории */
+/* Device grid within a category */
 .category > div {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

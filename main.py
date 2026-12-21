@@ -34,13 +34,13 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(oauth2_
         payload = jwt.decode(token, JWT_SECRET_KEY, algorithms=[ALGORITHM])
         if "sub" not in payload or "user_id" not in payload:
             raise HTTPException(
-                status_code=401, detail="Недействительный токен")
+                status_code=401, detail="Invalid token")
         if type(payload["user_id"]) is not int:
             raise HTTPException(
-                status_code=401, detail="Недействительный токен")
+                status_code=401, detail="Invalid token")
         if not isinstance(payload["sub"], str) or not payload["sub"].strip():
             raise HTTPException(
-                status_code=401, detail="Недействительный токен")
+                status_code=401, detail="Invalid token")
         return {
             "username": payload["sub"],
             "user_id": payload["user_id"]
@@ -49,7 +49,7 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(oauth2_
     except jwt.InvalidTokenError:
         raise HTTPException(
             status_code=401,
-            detail="Недействительный токен"
+            detail="Invalid token"
         )
 
 
@@ -69,7 +69,7 @@ class DeviceData(BaseModel):
     def validate_name(cls, value):
         value = value.strip()
         if not value:
-            raise ValueError("Имя устройства не может быть пустым")
+            raise ValueError("Device name cannot be empty!")
         return value
 
 
@@ -82,7 +82,7 @@ class UserData(BaseModel):
     def validate_username(cls, value):
         value = value.strip()
         if not value:
-            raise ValueError("Имя пользователя не может быть пустым")
+            raise ValueError("Username cannot be empty!")
         return value
 
     @field_validator("password")
@@ -91,7 +91,7 @@ class UserData(BaseModel):
         value = value.strip()
         if not value:
             raise ValueError(
-                "Пароль не может быть пустым или состоять из пробелов")
+                "Password cannot be empty or contain only whitespace!")
         return value
 
 
@@ -104,7 +104,7 @@ class LoginData(BaseModel):
     def validate_username(cls, value):
         value = value.strip()
         if not value:
-            raise ValueError("Имя пользователя не может быть пустым")
+            raise ValueError("Username cannot be empty!")
         return value
 
 
@@ -140,7 +140,7 @@ def get_devices(current_user=Depends(get_current_user)):
 def get_device(device_id: int, current_user=Depends(get_current_user)):
     device = database.get_device(device_id, current_user["user_id"])
     if device is None:
-        raise HTTPException(status_code=404, detail="Устройство не найдено")
+        raise HTTPException(status_code=404, detail="Device not found")
     return device
 
 
@@ -161,7 +161,7 @@ def get_devices_by_status(is_on: bool, current_user=Depends(get_current_user)):
 def device_status(device_id: int, current_user=Depends(get_current_user)):
     device = database.get_device(device_id, current_user["user_id"])
     if device is None:
-        raise HTTPException(status_code=404, detail="Устройство не найдено")
+        raise HTTPException(status_code=404, detail="Device not found")
     if device["device_type"] == "light":
         status = {"id": device["id"],
                   "is_on": device["is_on"],
@@ -178,52 +178,52 @@ def device_status(device_id: int, current_user=Depends(get_current_user)):
         return status
     else:
         raise HTTPException(
-            status_code=400, detail="Неизвестный тип устройства")
+            status_code=400, detail="Unknown device type")
 
 
-# удаление устройств
+# delete devices
 
 
 @app.delete("/devices/{device_id}")
 def del_device(device_id: int, current_user=Depends(get_current_user)):
     device = database.delete_device(device_id, current_user["user_id"])
     if device is None:
-        raise HTTPException(status_code=404, detail="Устройство не найдено")
+        raise HTTPException(status_code=404, detail="Device not found")
     return device
 
-# добавленние устройства
+# add a device
 
 
 @app.post("/devices")
 def add_device(data: DeviceData, current_user=Depends(get_current_user)):
     if data.device_type not in ["light", "thermostat", "door_lock"]:
         raise HTTPException(
-            status_code=400, detail="Указанный тип девайса не соответствует допустимым"
+            status_code=400, detail="The specified device type is not supported"
         )
     if data.device_type == "light" and data.temperature is not None:
         raise HTTPException(
-            status_code=400, detail="Девайсы класа light не имеют параметра temperature")
+            status_code=400, detail="Light devices do not support the temperature parameter")
 
     if data.device_type == "thermostat" and data.brightness is not None:
         raise HTTPException(
-            status_code=400, detail="Девайсы класа thermostat не имеют параметра brightness")
+            status_code=400, detail="Thermostat devices do not support the brightness parameter")
 
     if data.device_type == "door_lock" and data.temperature is not None:
         raise HTTPException(
-            status_code=400, detail="Девайсы класа door_lock не имеют параметра temperature")
+            status_code=400, detail="Door lock devices do not support the temperature parameter")
 
     if data.device_type == "door_lock" and data.brightness is not None:
         raise HTTPException(
-            status_code=400, detail="Девайсы класа door_lock не имеют параметра brightness")
+            status_code=400, detail="Door lock devices do not support the brightness parameter")
 
     if data.device_type != "door_lock" and data.is_locked is not None:
         raise HTTPException(
-            status_code=400, detail="Параметр is_locked имеют только девайсы класса door_lock")
+            status_code=400, detail="The is_locked parameter is only supported for door lock devices")
     device = database.add_device(
         data.name, data.device_type, data.is_on, data.brightness, data.temperature, data.is_locked, current_user["user_id"])
     return device
 
-# редактирование устройства
+# update a device
 
 
 @app.put("/devices/{device_id}")
@@ -231,17 +231,17 @@ def change_device(device_id: int, data: NameData, current_user=Depends(get_curre
     device = database.update_device_name(
         device_id, data.name, current_user["user_id"])
     if device is None:
-        raise HTTPException(status_code=404, detail="Устройство не найдено")
+        raise HTTPException(status_code=404, detail="Device not found")
     return device
 
-# включенние - выключенние девайса is_on
+# turn a device on or off
 
 
 @app.put("/devices/{device_id}/on")
 def turn_on(device_id: int, current_user=Depends(get_current_user)):
     device = database.turn_on_device(device_id, current_user["user_id"])
     if device is None:
-        raise HTTPException(status_code=404, detail="Устройство не найдено")
+        raise HTTPException(status_code=404, detail="Device not found")
     return device
 
 
@@ -249,72 +249,72 @@ def turn_on(device_id: int, current_user=Depends(get_current_user)):
 def turn_off(device_id: int, current_user=Depends(get_current_user)):
     device = database.turn_off_device(device_id, current_user["user_id"])
     if device is None:
-        raise HTTPException(status_code=404, detail="Устройство не найдено")
+        raise HTTPException(status_code=404, detail="Device not found")
     return device
 # ==============================================================================
 
-# управление настройками устройств
-# яркость
+# manage device settings
+# brightness
 
 
 @app.put("/devices/{device_id}/brightness")
 def change_brightness(device_id: int, data: BrightnessData, current_user=Depends(get_current_user)):
     device = database.get_device(device_id, current_user["user_id"])
     if device is None:
-        raise HTTPException(status_code=404, detail="Устройство не найдено")
+        raise HTTPException(status_code=404, detail="Device not found")
     if device["device_type"] != "light":
         raise HTTPException(
-            status_code=400, detail="Параметр brightness можно применять только к девайсам класса light")
+            status_code=400, detail="The brightness parameter is only supported for light devices")
     result = database.update_brightness(
         device_id, data.brightness, current_user["user_id"])
     return result
 
 
-# температура
+# temperature
 @app.put("/devices/{device_id}/temperature")
 def change_temperature(device_id: int, data: TemperatureData, current_user=Depends(get_current_user)):
     device = database.get_device(device_id, current_user["user_id"])
     if device is None:
-        raise HTTPException(status_code=404, detail="Устройство не найдено")
+        raise HTTPException(status_code=404, detail="Device not found")
     if device["device_type"] != "thermostat":
         raise HTTPException(
-            status_code=400, detail="Параметр temperature можно применять только к девайсам класса thermostat")
+            status_code=400, detail="The temperature parameter is only supported for thermostat devices")
     result = database.update_temperature(
         device_id, data.temperature, current_user["user_id"])
     return result
 # ==============================================================================
 
-# endpoints для измененния состояния устройства класа DoorLock
-# endpoint для закрытия замка
+# endpoints for changing the DoorLock state
+# endpoint for locking the door
 
 
 @app.put("/devices/{device_id}/lock")
 def lock(device_id: int, current_user=Depends(get_current_user)):
     device = database.get_device(device_id, current_user["user_id"])
     if device is None:
-        raise HTTPException(status_code=404, detail="Устройство не найдено")
+        raise HTTPException(status_code=404, detail="Device not found")
     if device["device_type"] != "door_lock":
         raise HTTPException(
-            status_code=400, detail="Параметр is_locked можно применять только к девайсам класса door_lock")
+            status_code=400, detail="The is_locked parameter is only supported for door lock devices")
     result = database.lock_device(device_id, current_user["user_id"])
     return result
 
-# endpoint для открытия замка
+# endpoint for unlocking the door
 
 
 @app.put("/devices/{device_id}/unlock")
 def unlock(device_id: int, current_user=Depends(get_current_user)):
     device = database.get_device(device_id, current_user["user_id"])
     if device is None:
-        raise HTTPException(status_code=404, detail="Устройство не найдено")
+        raise HTTPException(status_code=404, detail="Device not found")
     if device["device_type"] != "door_lock":
         raise HTTPException(
-            status_code=400, detail="Параметр is_locked можно применять только к девайсам класса door_lock")
+            status_code=400, detail="The is_locked parameter is only supported for door lock devices")
     result = database.unlock_device(device_id, current_user["user_id"])
     return result
 # ==============================================================================
 
-# endpoint для регистрации пользователя
+# endpoint for user registration
 
 
 @app.post("/register")
@@ -323,12 +323,12 @@ def register(user: UserData):
     created = database.create_user(user.username, hashed_password)
     if not created:
         raise HTTPException(
-            status_code=400, detail="Пользователь с таким именем уже существует")
+            status_code=400, detail="A user with this username already exists")
 
-    return {"message": "Пользователь создан"}
+    return {"message": "User created successfully"}
 
-# endpoint для входа пользователя
-# проверка логина и пароля
+# endpoint for user login
+# validate username and password
 
 
 @app.post("/login")
@@ -336,14 +336,14 @@ def login(user: LoginData):
     db_user = database.get_user_by_username(user.username)
     if db_user is None:
         raise HTTPException(
-            status_code=401, detail="Неверное имя пользователя или пароль")
+            status_code=401, detail="Invalid username or password")
     if not password_hash.verify(user.password, db_user[2]):
         raise HTTPException(
-            status_code=401, detail="Неверное имя пользователя или пароль")
+            status_code=401, detail="Invalid username or password")
     token = create_access_token(db_user[0], db_user[1])
 
     return {
-        "message": "Вход выполнен",
+        "message": "Login successful",
         "access_token": token
     }
 

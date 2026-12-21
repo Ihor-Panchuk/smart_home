@@ -14,16 +14,16 @@ class Device:
 
     def turn_on(self):
         self.is_on = True
-        return f"{self.name} включен!"
+        return f"{self.name} is on!"
 
     def turn_off(self):
         self.is_on = False
-        return f"{self.name} выключен!"
+        return f"{self.name} is off!"
 
     def status(self):
         if self.is_on:
-            return f"{self.name} включен!"
-        return f"{self.name} выключен!"
+            return f"{self.name} is on!"
+        return f"{self.name} is off!"
 
     def to_dict(self):
         return {
@@ -41,13 +41,13 @@ class Light(Device):
 
     def set_brightness(self, brightness):
         if not self.is_on:
-            return "Для изменения яркости включите свет!"
+            return "Turn on the light to change its brightness!"
 
         if brightness < 0 or brightness > 100:
-            return "Яркость должна быть в диапазоне 0 - 100!"
+            return "Brightness must be between 0 and 100!"
 
         self.brightness = brightness
-        return "Яркость установлена!"
+        return "Brightness has been set!"
 
     def to_dict(self):
         data = super().to_dict()
@@ -62,13 +62,13 @@ class Thermostat(Device):
 
     def set_temperature(self, temperature):
         if not self.is_on:
-            return "Для регулировки температуры включите термостат"
+            return "Turn on the thermostat to adjust the temperature!"
 
         if temperature < 10 or temperature > 30:
-            return "Значение температуры должно быть в диапазоне 10 - 30"
+            return "Temperature must be between 10 and 30!"
 
         self.temperature = temperature
-        return f"Температура успешно изменена! Текущее значение: {self.temperature}"
+        return f"Temperature updated successfully! Current value: {self.temperature}"
 
     def to_dict(self):
         data = super().to_dict()
@@ -83,17 +83,17 @@ class DoorLock(Device):
 
     def unlock(self):
         if not self.is_locked:
-            return "Дверь уже открыта!"
+            return "The door is already unlocked!"
 
         self.is_locked = False
-        return f"{self.name} разблокирована!"
+        return f"{self.name} is unlocked!"
 
     def lock(self):
         if self.is_locked:
-            return "Дверь уже закрыта!"
+            return "The door is already locked!"
 
         self.is_locked = True
-        return f"{self.name} заблокирована!"
+        return f"{self.name} is locked!"
 
     def to_dict(self):
         data = super().to_dict()
@@ -110,7 +110,7 @@ class SmartHome:
 
     def get_device(self, device_id):
         if device_id not in self.devices:
-            raise DeviceNotFoundError("Устройство не найдено!")
+            raise DeviceNotFoundError("Device not found!")
 
         return self.devices[device_id]
 
@@ -129,7 +129,7 @@ class SmartHome:
     def remove_device(self, device_id):
         self.get_device(device_id)
         self.devices.pop(device_id)
-        return "Устройство удалено!"
+        return "Device deleted successfully!"
 
     def save_devices(self):
         devices = []

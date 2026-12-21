@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -10,81 +10,83 @@
 
 <body>
     <h1 class="app-title">Smart Home</h1>
-    <p class="app-subtitle">Управление умным домом</p>
+    <p class="app-subtitle">Smart Home Management</p>
+
     <div id="authForms">
         <section id="register">
-            <h2>Регистрация</h2>
+            <h2>Sign Up</h2>
 
-            <input type="text" id="username" placeholder="Имя пользователя">
+            <input type="text" id="username" placeholder="Username">
 
-            <input type="password" id="password" placeholder="Пароль">
+            <input type="password" id="password" placeholder="Password">
 
-            <button id="registerBtn">Зарегистрироваться</button>
+            <button id="registerBtn">Create Account</button>
             <p id="registerMessage"></p>
         </section>
 
         <section id="login">
-            <h2>Вход</h2>
-            <input type="text" id="loginUsername" placeholder="Имя пользователя" autocomplete="off">
-            <input type="password" id="loginPassword" placeholder="Пароль" autocomplete="off">
-            <button id="loginBtn">Войти</button>
+            <h2>Log In</h2>
+            <input type="text" id="loginUsername" placeholder="Username" autocomplete="off">
+            <input type="password" id="loginPassword" placeholder="Password" autocomplete="off">
+            <button id="loginBtn">Log In</button>
             <p id="loginMessage"></p>
         </section>
     </div>
+
     <div id="authPanel">
         <p id="authStatus"></p>
 
         <div class="user-panel">
             <p id="usernameStatus">👤</p>
-            <button id="logoutBtn">Выйти</button>
+            <button id="logoutBtn">Log Out</button>
         </div>
 
         <div class="user-panel-line"></div>
     </div>
 
     <div class="devices-header">
-        <h2>Мои устройства</h2>
-        <p>Управление устройствами вашего дома</p>
+        <h2>My Devices</h2>
+        <p>Manage your smart home devices</p>
     </div>
 
     <div id="add-device">
-        <h2>Добавить устройство</h2>
+        <h2>Add a Device</h2>
 
-        <input id="device-name" type="text" placeholder="Название">
+        <input id="device-name" type="text" placeholder="Device Name">
 
         <select id="device-type">
-            <option value="light">Освещение</option>
-            <option value="thermostat">Термостат</option>
-            <option value="door_lock">Замок</option>
+            <option value="light">Lighting</option>
+            <option value="thermostat">Thermostat</option>
+            <option value="door_lock">Door Lock</option>
         </select>
 
         <div id="brightness-field">
-            <label for="device-brightness">Яркость: </label>
+            <label for="device-brightness">Brightness:</label>
             <input id="device-brightness" type="number" min="0" max="100">
         </div>
 
         <div id="temperature-field">
-            <label for="device-temperature">Температура:</label>
+            <label for="device-temperature">Temperature:</label>
             <input id="device-temperature" type="number" min="10" max="30">
         </div>
 
-        <button id="add-device-button">Добавить</button>
+        <button id="add-device-button">Add Device</button>
     </div>
 
     <div id="categories">
 
         <div class="category">
-            <button class="category-button">💡 Освещение <span>▼</span></button>
+            <button class="category-button">💡 Lighting <span>▼</span></button>
             <div id="lights"></div>
         </div>
 
         <div class="category">
-            <button class="category-button">🌡️ Климат <span>▼</span></button>
+            <button class="category-button">🌡️ Climate <span>▼</span></button>
             <div id="thermostats"></div>
         </div>
 
         <div class="category">
-            <button class="category-button">🔒 Безопасность <span>▼</span></button>
+            <button class="category-button">🔒 Security <span>▼</span></button>
             <div id="locks"></div>
         </div>
 
@@ -93,6 +95,5 @@
     <script src="script.js?v=15"></script>
 
 </body>
-
 
 </html>

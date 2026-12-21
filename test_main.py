@@ -141,7 +141,7 @@ def test_register_creates_user_with_hashed_password(monkeypatch):
     )
 
     assert response.status_code == 200
-    assert response.json() == {"message": "Пользователь создан"}
+    assert response.json() == {"message": "User created successfully"}
     assert calls == [("new_user", "hashed:secret")]
 
 
@@ -183,7 +183,7 @@ def test_login_returns_access_token(monkeypatch):
 
     assert response.status_code == 200
     body = response.json()
-    assert body["message"] == "Вход выполнен"
+    assert body["message"] == "Login successful"
     assert isinstance(body["access_token"], str)
     assert body["access_token"]
 

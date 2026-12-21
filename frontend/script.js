@@ -78,7 +78,7 @@ loginBtn.addEventListener("click", function() {
     })
     .then(function(data) {
         localStorage.setItem("token", data.access_token);
-        authStatus.textContent = "Вы вошли в систему!";
+        authStatus.textContent = "You are logged in!";
         authStatus.className = "register-success";
         loadDevices();
     
@@ -90,7 +90,7 @@ loginBtn.addEventListener("click", function() {
         .then(function(response) {
             if (response.status === 401) {
             localStorage.removeItem("token");
-            authStatus.textContent = "Сессия истекла. Войдите снова.";
+            authStatus.textContent = "Your session has expired. Please log in again!";
             authStatus.className = "register-error";
             usernameStatus.textContent = "";
             lights.textContent = "";
@@ -135,16 +135,16 @@ addDeviceButton.addEventListener("click", function() {
     const type = deviceType.value;
 
     if (name.trim() === "") {
-        alert("Введите название устройства");
+        alert("Enter a device name");
         return;
     }
 
     if (type === "light" && deviceBrightness.value === "") {
-        alert("Введите яркость");
+        alert("Enter brightness");
         return;
     }
     if (type === "thermostat" && deviceTemperature.value === "") {
-        alert("Введите температуру");
+        alert("Enter temperature");
         return;
     }
 
@@ -202,25 +202,25 @@ addDeviceButton.addEventListener("click", function() {
 
 function getPowerStatus(isOn) {
     if (isOn) {
-        return "● Включено";
+        return "● On";
     } else {
-        return "● Выключено";
+        return "● Off";
     }
 }
 
 function getBrightnessText(brightness) {
-    return "Яркость: " + brightness + "%"
+    return "Bright: " + brightness + "%"
 }
 
 function getTemperatureText(temperature) {
-    return "Темп: " + temperature + "°C"
+    return "Temp: " + temperature + "°C"
 }
 
 function getLockStatus(isLocked) {
     if (isLocked) {
-        return "🔒 Заблокировано";
+        return "🔒 Locked";
     } else {
-        return "🔓 Разблокировано";
+        return "🔓 Unlocked";
     }
 }
 
@@ -237,13 +237,13 @@ function loadDevices() {
         .then(response => {
             if (response.status === 401) {
                 localStorage.removeItem("token");
-                authStatus.textContent = "Сессия истекла. Войдите снова.";
+                authStatus.textContent = "Your session has expired. Please log in again.";
                 authStatus.className = "register-error";
                 usernameStatus.textContent = "";
                 return null;
             }
             if (!response.ok) {
-                throw new Error("Ошибка загрузки устройств");
+                throw new Error("Failed to load devices");
             }    
             return response.json();
         })
@@ -266,9 +266,9 @@ function loadDevices() {
 
                     const button = document.createElement("button");
                     const deleteButton = document.createElement("button");
-                    deleteButton.textContent = "Удалить"
+                    deleteButton.textContent = "Delete"
                     deleteButton.addEventListener("click", function() {
-                        if (!confirm("Удалить устройство?")) {
+                        if (!confirm("Delete this device?")) {
                             return;
                         }
                         fetch("/devices/" + data[i].id, {
@@ -316,9 +316,9 @@ function loadDevices() {
                                 }
 
                                 if (updatedDevice.is_on) {
-                                    button.textContent = "Выключить";
+                                    button.textContent = "Turn Off";
                                 } else {
-                                    button.textContent = "Включить"
+                                    button.textContent = "Turn On"
                                 }
                             })
                         } else {
@@ -351,9 +351,9 @@ function loadDevices() {
                                 }
 
                                 if (updatedDevice.is_on) {
-                                    button.textContent = "Выключить";
+                                    button.textContent = "Turn Off";
                                 } else {
-                                    button.textContent = "Включить"
+                                    button.textContent = "Turn On"
                                 }
                             });
                         }
@@ -368,9 +368,9 @@ function loadDevices() {
                     id.textContent = 'ID: ' + data[i].id;
                     is_on.textContent = getPowerStatus(data[i].is_on);
                     if (data[i].is_on) {
-                        button.textContent = "Выключить";
+                        button.textContent = "Turn Off";
                     } else {
-                        button.textContent = "Включить";
+                        button.textContent = "Turn On";
                     }
                     if (data[i].is_on) {
                         is_on.classList.add("device-on");
@@ -402,7 +402,7 @@ function loadDevices() {
                         brightnessInput.value = data[i].brightness;
                         brightnessRow.appendChild(brightnessInput);
                         const brightnessButton = document.createElement("button");
-                        brightnessButton.textContent = "Применить";
+                        brightnessButton.textContent = "Apply";
                         brightnessButton.addEventListener("click", function() {
                             fetch("/devices/" + data[i].id + "/brightness", {
                                 method: "PUT",
@@ -441,7 +441,7 @@ function loadDevices() {
                         temperatureInput.value = data[i].temperature;
                         temperatureRow.appendChild(temperatureInput);
                         const temperatureButton = document.createElement("button");
-                        temperatureButton.textContent = "Применить";
+                        temperatureButton.textContent = "Apply";
                         temperatureButton.addEventListener("click", function() {
                             fetch("/devices/" + data[i].id + "/temperature", {
                                 method: "PUT",
@@ -477,7 +477,7 @@ function loadDevices() {
                         }
                         card.appendChild(is_locked);
                         const door_lockButton = document.createElement("button")
-                        door_lockButton.textContent = "Изменить состояние замка"
+                        door_lockButton.textContent = "Toggle Lock"
                         card.appendChild(door_lockButton)
                         door_lockButton.addEventListener("click", function() {
                             if (data[i].is_locked) {
@@ -529,7 +529,7 @@ function loadDevices() {
 }
 
 if (localStorage.getItem("token")) {
-    authStatus.textContent = "Вы вошли!";
+    authStatus.textContent = "You are logged in!";
     authStatus.className = "register-success";
     loadDevices();
 
@@ -544,7 +544,7 @@ if (localStorage.getItem("token")) {
     .then(function(response) {
         if (response.status === 401) {
             localStorage.removeItem("token");
-            authStatus.textContent = "Сессия истекла. Войдите снова.";
+            authStatus.textContent = "Your session has expired. Please log in again.";
             authStatus.className = "register-error";
             usernameStatus.textContent = "";
             lights.textContent = "";
@@ -588,7 +588,7 @@ categoryButtons.forEach(function(button) {
 logoutBtn.addEventListener("click", function() {
     localStorage.removeItem("token");
 
-    authStatus.textContent = "Вы вышли из системы.";
+    authStatus.textContent = "You have been logged out.";
     authStatus.className = "register-error";
 
     lights.textContent = "";
@@ -609,7 +609,7 @@ setInterval(function() {
     .then(function(response) {
         if (response.status === 401) {
             localStorage.removeItem("token");
-            authStatus.textContent = "Сессия истекла. Войдите снова.";
+            authStatus.textContent = "Your session has expired. Please log in again.";
             authStatus.className = "register-error";
             usernameStatus.textContent = "";
             lights.textContent = "";
