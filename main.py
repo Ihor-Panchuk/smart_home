@@ -6,6 +6,7 @@ from fastapi.responses import RedirectResponse
 from pwdlib import PasswordHash
 import os
 import jwt
+import httpx
 from datetime import datetime, timedelta, timezone
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
@@ -120,7 +121,55 @@ class TemperatureData(BaseModel):
     temperature: int = Field(ge=10, le=30)
 
 
+class SensorData(BaseModel):
+    temperature: float
+    humidity: float
+
+
 app = FastAPI()
+
+ESP32_URL = "http://172.20.10.2"
+
+
+def control_physical_light(action: str):
+    url = f"{ESP32_URL}/light/{action}"
+
+    response = httpx.get(url, timeout=3)
+    response.raise_for_status()
+
+    return response.text
+
+
+def control_physical_brightness(value: int):
+    response = httpx.get(
+        f"{ESP32_URL}/light/brightness",
+        params={"value": value},
+        timeout=3
+    )
+    response.raise_for_status()
+
+    return response.text
+
+
+latest_sensor_data = None
+
+
+@app.post("/sensor-data")
+def receive_sensor_data(data: SensorData):
+    global latest_sensor_data
+
+    latest_sensor_data = data
+
+    return {
+        "message": "Sensor data received",
+        "temperature": data.temperature,
+        "humidity": data.humidity
+    }
+
+
+@app.get("/sensor-data")
+def get_sensor_data():
+    return latest_sensor_data
 
 
 @app.get("/")
@@ -239,17 +288,41 @@ def change_device(device_id: int, data: NameData, current_user=Depends(get_curre
 
 @app.put("/devices/{device_id}/on")
 def turn_on(device_id: int, current_user=Depends(get_current_user)):
-    device = database.turn_on_device(device_id, current_user["user_id"])
+    device = database.get_device(device_id, current_user["user_id"])
     if device is None:
         raise HTTPException(status_code=404, detail="Device not found")
+    if device["device_type"] == "light":
+        try:
+            control_physical_light("on")
+        except httpx.HTTPError:
+            raise HTTPException(
+                status_code=503,
+                detail="Physical light controller is unavailable"
+            )
+    device = database.turn_on_device(
+        device_id, current_user["user_id"]
+    )
     return device
 
 
 @app.put("/devices/{device_id}/off")
 def turn_off(device_id: int, current_user=Depends(get_current_user)):
-    device = database.turn_off_device(device_id, current_user["user_id"])
+    device = database.get_device(device_id, current_user["user_id"])
+
     if device is None:
         raise HTTPException(status_code=404, detail="Device not found")
+
+    if device["device_type"] == "light":
+        try:
+            control_physical_light("off")
+        except httpx.HTTPError:
+            raise HTTPException(
+                status_code=503,
+                detail="Physical light controller is unavailable"
+            )
+    device = database.turn_off_device(
+        device_id, current_user["user_id"]
+    )
     return device
 # ==============================================================================
 
@@ -265,8 +338,16 @@ def change_brightness(device_id: int, data: BrightnessData, current_user=Depends
     if device["device_type"] != "light":
         raise HTTPException(
             status_code=400, detail="The brightness parameter is only supported for light devices")
+    try:
+        control_physical_brightness(data.brightness)
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=503,
+            detail="Physical light controller is unavailable")
+
     result = database.update_brightness(
         device_id, data.brightness, current_user["user_id"])
+
     return result
 
 
