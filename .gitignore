@@ -4,3 +4,4 @@ __pycache__/
 .DS_Store
 .vscode
 .venv/
+smart_home_sketch/secrets.h
